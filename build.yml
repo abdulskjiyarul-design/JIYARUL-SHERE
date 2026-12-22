@@ -1,0 +1,264 @@
+name: Build APK
+on:
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: 'Server link'
+        required: false
+        default: 'https://jiyarul-sharing.onrender.com'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SERVER_URL: ${{ github.event.inputs.server_url || 'https://jiyarul-sharing.onrender.com' }}
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Create Flutter project
+        run: |
+          flutter --version
+          flutter create --platforms=android --org com.jiyarul --project-name jiyarul app
+          echo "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" | base64 -d > icon.png
+      - name: Write app files
+        run: |
+          cat > app/pubspec.yaml <<'EOF_PUB'
+          name: jiyarul
+          description: Jiyarul chat
+          publish_to: none
+          version: 1.0.0+1
+          environment:
+            sdk: '>=3.3.0 <4.0.0'
+          dependencies:
+            flutter:
+              sdk: flutter
+            webview_flutter: ^4.10.0
+            webview_flutter_android: any
+            flutter_webrtc: ^0.12.0
+            socket_io_client: ^2.0.3+1
+            permission_handler: ^11.3.1
+            file_picker: ^8.1.0
+            flutter_background: ^1.3.0+1
+          flutter:
+            uses-material-design: true
+          EOF_PUB
+          cat > app/lib/main.dart <<'EOF_DART'
+          import 'dart:async';
+          import 'dart:convert';
+          import 'package:file_picker/file_picker.dart';
+          import 'package:flutter/material.dart';
+          import 'package:flutter_background/flutter_background.dart';
+          import 'package:flutter_webrtc/flutter_webrtc.dart';
+          import 'package:permission_handler/permission_handler.dart';
+          import 'package:socket_io_client/socket_io_client.dart' as sio;
+          import 'package:webview_flutter/webview_flutter.dart';
+          import 'package:webview_flutter_android/webview_flutter_android.dart';
+
+          const _s = String.fromEnvironment('SERVER');
+          final server = _s.isEmpty ? 'https://jiyarul-sharing.onrender.com' : _s;
+          void main() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: Home()));
+
+          class Home extends StatefulWidget {
+            const Home({super.key});
+            @override
+            State<Home> createState() => _H();
+          }
+
+          class _H extends State<Home> {
+            late final WebViewController c;
+            sio.Socket? s;
+            RTCPeerConnection? pc;
+            MediaStream? ms;
+            String to = '';
+            bool remoteSet = false;
+            final pend = <RTCIceCandidate>[];
+
+            @override
+            void initState() {
+              super.initState();
+              [Permission.microphone, Permission.camera, Permission.notification].request();
+              c = WebViewController()
+                ..setJavaScriptMode(JavaScriptMode.unrestricted)
+                ..setBackgroundColor(const Color(0xFF0B141A))
+                ..addJavaScriptChannel('Native', onMessageReceived: (m) {
+                  final d = jsonDecode(m.message);
+                  if (d['cmd'] == 'share') {
+                    startShare(d);
+                  } else {
+                    stopShare(true);
+                  }
+                })
+                ..loadRequest(Uri.parse(server));
+              final a = c.platform;
+              if (a is AndroidWebViewController) {
+                a.setOnPlatformPermissionRequest((r) => r.grant());
+                a.setMediaPlaybackRequiresUserGesture(false);
+                a.setOnShowFileSelector((p) async {
+                  final r = await FilePicker.platform.pickFiles(allowMultiple: true);
+                  return r == null ? <String>[] : r.paths.whereType<String>().map((x) => Uri.file(x).toString()).toList();
+                });
+              }
+            }
+
+            void _js(String code) => c.runJavaScript(code);
+
+            Future<void> startShare(Map d) async {
+              to = d['to'];
+              try {
+                await Helper.requestCapturePermission();
+                await FlutterBackground.initialize(
+                    androidConfig: const FlutterBackgroundAndroidConfig(
+                        notificationTitle: 'Jiyarul',
+                        notificationText: 'Screen share cholche',
+                        notificationIcon: AndroidResource(name: 'ic_launcher', defType: 'mipmap')));
+                await FlutterBackground.enableBackgroundExecution();
+                try {
+                  ms = await navigator.mediaDevices.getDisplayMedia({'video': {'frameRate': 30}, 'audio': true});
+                } catch (_) {
+                  ms = await navigator.mediaDevices.getDisplayMedia({'video': {'frameRate': 30}, 'audio': false});
+                }
+                if (ms!.getAudioTracks().isEmpty) {
+                  _js("alert('Ei phone/app theke awaaz capture hoyni, shudhu video jabe')");
+                }
+                final ice = (d['ice'] as List).map((e) => Map<String, dynamic>.from(e)).toList();
+                final cn = Completer<void>();
+                s?.dispose();
+                s = sio.io(server, sio.OptionBuilder().setTransports(['websocket']).setAuth({'token': d['token']}).build());
+                s!.onConnect((_) {
+                  if (!cn.isCompleted) cn.complete();
+                });
+                s!.on('share:answer', (x) async {
+                  await pc?.setRemoteDescription(RTCSessionDescription(x['sdp']['sdp'], x['sdp']['type']));
+                  remoteSet = true;
+                  for (final k in pend) {
+                    await pc?.addCandidate(k);
+                  }
+                  pend.clear();
+                });
+                s!.on('share:ice', (x) async {
+                  final k = x['c'];
+                  final cand = RTCIceCandidate(k['candidate'], k['sdpMid'], k['sdpMLineIndex']);
+                  if (remoteSet) {
+                    await pc?.addCandidate(cand);
+                  } else {
+                    pend.add(cand);
+                  }
+                });
+                s!.on('share:stop', (_) => stopShare(false));
+                await cn.future.timeout(const Duration(seconds: 15));
+                pc = await createPeerConnection({'iceServers': ice});
+                for (final t in ms!.getTracks()) {
+                  await pc!.addTrack(t, ms!);
+                }
+                ms!.getVideoTracks().first.onEnded = () => stopShare(true);
+                pc!.onIceCandidate = (e) {
+                  if (e.candidate != null) {
+                    s?.emit('share:ice', {'to': to, 'c': {'candidate': e.candidate, 'sdpMid': e.sdpMid, 'sdpMLineIndex': e.sdpMLineIndex}});
+                  }
+                };
+                final o = await pc!.createOffer();
+                await pc!.setLocalDescription(o);
+                s!.emit('share:offer', {'to': to, 'sdp': {'type': o.type, 'sdp': o.sdp}});
+              } catch (e) {
+                _js("alert('Screen share start hoyni: ${e.toString().replaceAll("'", " ").replaceAll("\n", " ")}')");
+                stopShare(false);
+              }
+            }
+
+            Future<void> stopShare(bool notify) async {
+              final sk = s;
+              s = null;
+              if (notify) sk?.emit('share:stop', {'to': to});
+              for (final t in ms?.getTracks() ?? <MediaStreamTrack>[]) {
+                await t.stop();
+              }
+              await ms?.dispose();
+              ms = null;
+              await pc?.close();
+              pc = null;
+              remoteSet = false;
+              pend.clear();
+              try {
+                await FlutterBackground.disableBackgroundExecution();
+              } catch (_) {}
+              sk?.dispose();
+              _js('stopShare()');
+            }
+
+            @override
+            Widget build(BuildContext context) =>
+                Scaffold(backgroundColor: const Color(0xFF0B141A), body: SafeArea(child: WebViewWidget(controller: c)));
+          }
+          EOF_DART
+          cat > patch.py <<'EOF_PY'
+          import os,re,sys
+          from PIL import Image,ImageDraw
+          # --- AndroidManifest ---
+          p='app/android/app/src/main/AndroidManifest.xml'
+          s=open(p).read()
+          if 'xmlns:tools' not in s: s=s.replace('<manifest ','<manifest xmlns:tools="http://schemas.android.com/tools" ',1)
+          names=['INTERNET','CAMERA','RECORD_AUDIO','MODIFY_AUDIO_SETTINGS','WAKE_LOCK','FOREGROUND_SERVICE','FOREGROUND_SERVICE_MEDIA_PROJECTION','POST_NOTIFICATIONS']
+          perms=''.join('<uses-permission android:name="android.permission.%s"/>'%x for x in names)
+          svc='<service android:name="de.julianassmann.flutter_background.IsolateHolderService" android:enabled="true" android:exported="false" android:foregroundServiceType="mediaProjection" tools:replace="android:foregroundServiceType"/>'
+          s=s.replace('<application',perms+'<application',1).replace('</application>',svc+'</application>',1)
+          s=re.sub(r'android:label="[^"]*"','android:label="Jiyarul"',s,1)
+          open(p,'w').write(s)
+          # --- Gradle: compileSdk 36, minSdk 24 (Kotlin DSL + Groovy) ---
+          done=0
+          for f in ['app/android/app/build.gradle.kts','app/android/app/build.gradle']:
+              if not os.path.exists(f): continue
+              t=open(f).read()
+              t=re.sub(r'compileSdk\s*=\s*flutter\.compileSdkVersion','compileSdk = 36',t)
+              t=re.sub(r'compileSdkVersion\s+flutter\.compileSdkVersion','compileSdkVersion 36',t)
+              t=re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion','minSdk = 24',t)
+              t=re.sub(r'minSdkVersion\s+flutter\.minSdkVersion','minSdkVersion 24',t)
+              open(f,'w').write(t); done+=1
+              print(f); [print('  ',l.strip()) for l in t.splitlines() if re.search(r'compileSdk|minSdk',l)]
+              if not re.search(r'compileSdk(Version)?\s*=?\s*36',t) or not re.search(r'minSdk(Version)?\s*=?\s*24',t): sys.exit('GRADLE PATCH FAILED: '+f)
+          if not done: sys.exit('no gradle file found')
+          # --- Icon ---
+          if not os.path.exists('icon.png'):
+              im=Image.new('RGBA',(512,512),(11,20,26,255)); d=ImageDraw.Draw(im)
+              d.rounded_rectangle((150,90,230,330),20,fill=(0,168,132,255)); d.pieslice((90,230,330,440),0,180,fill=(0,168,132,255))
+              im.save('icon.png')
+          im=Image.open('icon.png').convert('RGBA')
+          for d,z in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items():
+              im.resize((z,z)).save('app/android/app/src/main/res/mipmap-%s/ic_launcher.png'%d)
+          EOF_PY
+          cat > patch_plugins.py <<'EOF_PL'
+          import glob,os,re
+          root=os.environ.get('PUB_CACHE',os.path.expanduser('~/.pub-cache'))
+          n=0
+          for g in glob.glob(root+'/hosted/pub.dev/*/android/build.gradle')+glob.glob(root+'/hosted/pub.dev/*/android/build.gradle.kts'):
+              t=open(g).read()
+              if re.search(r'\bnamespace\b',t): continue
+              mf=os.path.join(os.path.dirname(g),'src/main/AndroidManifest.xml')
+              if not os.path.exists(mf): continue
+              m=re.search(r'package="([^"]+)"',open(mf).read())
+              if not m: continue
+              t=re.sub(r'android\s*\{',lambda x:x.group(0)+'\n    namespace = "%s"'%m.group(1),t,1)
+              open(g,'w').write(t); n+=1; print('namespace added:',g)
+          print('plugins patched:',n)
+          EOF_PL
+      - name: Patch Android (manifest, compileSdk 36, minSdk 24, icon)
+        run: |
+          pip install pillow
+          python3 patch.py
+          printf '\nandroid.suppressUnsupportedCompileSdk=36\nkotlin.jvm.target.validation.mode=warning\n' >> app/android/gradle.properties
+      - name: Get packages and patch plugins
+        run: |
+          cd app && flutter pub get && cd ..
+          python3 patch_plugins.py
+      - name: Build release APK
+        run: |
+          cd app
+          flutter build apk --release --dart-define=SERVER="${SERVER_URL%/}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jiyarul-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
